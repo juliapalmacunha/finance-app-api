@@ -36,23 +36,39 @@ describe('Create User Use Case', () => {
         }
     }
 
+    class EmailVerificationTokenGeneratorAdapterStub {
+        async execute() {
+            return 'verification-token'
+        }
+    }
+
+    class EmailSenderAdapterStub {
+        async execute() {}
+    }
+
     const createUser = {
         ...user,
         id: undefined,
     }
 
-    const getUserByEmailRepository = new GetUserByEmailRepositoryStub()
-    const createUserRepository = new CreateUserRepositoryStub()
-    const passwordHasherAdapter = new PasswordHasherAdapterStub()
-    const idGeneratorAdapter = new IdGeneratorAdapterStub()
-    const tokensGeneratorAdapter = new TokensGeneratorAdapterStub()
     const makeSut = () => {
+        const getUserByEmailRepository = new GetUserByEmailRepositoryStub()
+        const createUserRepository = new CreateUserRepositoryStub()
+        const passwordHasherAdapter = new PasswordHasherAdapterStub()
+        const idGeneratorAdapter = new IdGeneratorAdapterStub()
+        const tokensGeneratorAdapter = new TokensGeneratorAdapterStub()
+        const emailVerificationTokenGeneratorAdapter =
+            new EmailVerificationTokenGeneratorAdapterStub()
+        const emailSenderAdapter = new EmailSenderAdapterStub()
+
         const sut = new CreateUserUseCase(
             getUserByEmailRepository,
             createUserRepository,
             passwordHasherAdapter,
             idGeneratorAdapter,
             tokensGeneratorAdapter,
+            emailVerificationTokenGeneratorAdapter,
+            emailSenderAdapter,
         )
 
         return {
@@ -62,6 +78,8 @@ describe('Create User Use Case', () => {
             passwordHasherAdapter,
             idGeneratorAdapter,
             tokensGeneratorAdapter,
+            emailVerificationTokenGeneratorAdapter,
+            emailSenderAdapter,
         }
     }
 
@@ -136,6 +154,52 @@ describe('Create User Use Case', () => {
             id: 'generated-id',
             password: 'hashed-password',
         })
+    })
+
+    it('should send a verification email to the created user', async () => {
+        //arrange
+        const {
+            sut,
+            emailVerificationTokenGeneratorAdapter,
+            emailSenderAdapter,
+        } = makeSut()
+        const tokenSpy = import.meta.jest.spyOn(
+            emailVerificationTokenGeneratorAdapter,
+            'execute',
+        )
+        const emailSenderSpy = import.meta.jest.spyOn(
+            emailSenderAdapter,
+            'execute',
+        )
+
+        //act
+        await sut.execute(createUser)
+
+        //assert
+        expect(tokenSpy).toHaveBeenCalledWith(user.id)
+        expect(emailSenderSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                to: user.email,
+                html: expect.stringContaining('verification-token'),
+            }),
+        )
+    })
+
+    it('should still create the user if sending the email fails', async () => {
+        //arrange
+        const { sut, emailSenderAdapter } = makeSut()
+        import.meta.jest
+            .spyOn(emailSenderAdapter, 'execute')
+            .mockRejectedValueOnce(new Error())
+        import.meta.jest
+            .spyOn(console, 'error')
+            .mockImplementationOnce(() => {})
+
+        //act
+        const result = await sut.execute(createUser)
+
+        //assert
+        expect(result.tokens.accessToken).toBeDefined()
     })
 
     it('should throw if GetUserByEmailRepository throws ', async () => {

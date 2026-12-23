@@ -4,6 +4,8 @@ import {
     TokensGeneratorAdapter,
     PasswordComparatorAdapter,
     TokenVerifierAdapter,
+    EmailVerificationTokenGeneratorAdapter,
+    EmailSenderAdapter,
 } from '../../adapters/index.js'
 import {
     CreateUserController,
@@ -47,12 +49,17 @@ export const makeCreateUserController = () => {
     const passwordHasherAdapter = new PasswordHasherAdapter()
     const idGeneratorAdapter = new IdGeneratorAdapter()
     const tokensGeneratorAdapter = new TokensGeneratorAdapter()
+    const emailVerificationTokenGeneratorAdapter =
+        new EmailVerificationTokenGeneratorAdapter()
+    const emailSenderAdapter = new EmailSenderAdapter()
     const createUserUseCase = new CreateUserUseCase(
         postgresGetUserByEmailRepository,
         postgresCreateUserRepository,
         passwordHasherAdapter,
         idGeneratorAdapter,
         tokensGeneratorAdapter,
+        emailVerificationTokenGeneratorAdapter,
+        emailSenderAdapter,
     )
     const createUserController = new CreateUserController(createUserUseCase)
 
