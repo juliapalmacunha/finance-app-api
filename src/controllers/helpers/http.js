@@ -28,7 +28,7 @@ export const unauthorized = () => ({
     body: { message: 'Unauthorized' },
 })
 
-export const forbidden = () => ({
+export const forbidden = (body) => ({
     statusCode: 403,
-    body: { message: 'Forbidden' },
+    body: body || { message: 'Forbidden' },
 })

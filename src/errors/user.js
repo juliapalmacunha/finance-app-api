@@ -32,3 +32,10 @@ export class UnauthorizedError extends Error {
         this.name = 'UnauthorizedError'
     }
 }
+
+export class EmailNotVerifiedError extends Error {
+    constructor() {
+        super('Email not verified')
+        this.name = 'EmailNotVerifiedError'
+    }
+}

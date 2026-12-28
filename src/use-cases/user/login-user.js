@@ -1,4 +1,8 @@
-import { InvalidPasswordError, UserNotFoundError } from '../../errors/index.js'
+import {
+    EmailNotVerifiedError,
+    InvalidPasswordError,
+    UserNotFoundError,
+} from '../../errors/index.js'
 
 export class LoginUserUseCase {
     constructor(
@@ -10,6 +14,7 @@ export class LoginUserUseCase {
         this.passwordComparatorAdapter = passwordComparatorAdapter
         this.tokensGeneratorAdapter = tokensGeneratorAdapter
     }
+
     async execute(email, password) {
         //verificar se o email existe no banco de dados
         const user = await this.getUserByEmailRepository.execute(email)
@@ -25,6 +30,15 @@ export class LoginUserUseCase {
         if (!passwordIsValid) {
             throw new InvalidPasswordError()
         }
+
+        //verificar se o email foi confirmado
+        const requireEmailVerification =
+            process.env.REQUIRE_EMAIL_VERIFICATION === 'true'
+
+        if (requireEmailVerification && !user.email_verified) {
+            throw new EmailNotVerifiedError()
+        }
+
         //gerar os tokens
         const tokens = await this.tokensGeneratorAdapter.execute(user.id)
 

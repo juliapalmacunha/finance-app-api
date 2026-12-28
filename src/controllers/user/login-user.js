@@ -2,12 +2,17 @@ import { ZodError } from 'zod'
 import { loginUserSchema } from '../../schemas/index.js'
 import {
     badRequest,
+    forbidden,
     ok,
     removePassword,
     serverError,
     unauthorized,
 } from '../helpers/index.js'
-import { InvalidPasswordError, UserNotFoundError } from '../../errors/user.js'
+import {
+    EmailNotVerifiedError,
+    InvalidPasswordError,
+    UserNotFoundError,
+} from '../../errors/user.js'
 
 export class LoginUserController {
     constructor(loginUserUseCase) {
@@ -41,6 +46,12 @@ export class LoginUserController {
                 error instanceof UserNotFoundError
             ) {
                 return unauthorized()
+            }
+            if (error instanceof EmailNotVerifiedError) {
+                return forbidden({
+                    message: 'Email not verified',
+                    code: 'EMAIL_NOT_VERIFIED',
+                })
             }
             return serverError()
         }

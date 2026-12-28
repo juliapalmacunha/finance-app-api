@@ -56,6 +56,17 @@ export class CreateUserUseCase {
         //enviar o e-mail de verificacao
         await this.sendVerificationEmail(createdUser)
 
+        //se a verificacao estiver ligada, o usuario so recebe os tokens depois de confirmar o e-mail
+        const requireEmailVerification =
+            process.env.REQUIRE_EMAIL_VERIFICATION === 'true'
+
+        if (requireEmailVerification) {
+            return {
+                ...createdUser,
+                tokens: null,
+            }
+        }
+
         return {
             ...createdUser,
             tokens: await this.tokensGeneratorAdapter.execute(userId),
