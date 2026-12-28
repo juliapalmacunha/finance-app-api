@@ -6,7 +6,7 @@ describe('loginUserController', () => {
     class LoginUserUseCaseStub {
         async execute() {
             return {
-                ...user,
+                user,
                 tokens: {
                     accessToken: 'accessToken',
                     refreshToken: 'refreshToken',
@@ -37,12 +37,13 @@ describe('loginUserController', () => {
         //assert
         expect(result.statusCode).toBe(200)
         expect(result.body).toEqual({
-            ...user,
+            user: { ...user, password: undefined },
             tokens: {
                 accessToken: 'accessToken',
                 refreshToken: 'refreshToken',
             },
         })
+        expect(result.body.user.password).toBeUndefined()
     })
 
     it('should call LoginUserUseCase with correct params', async () => {

@@ -1,6 +1,12 @@
 import { ZodError } from 'zod'
 import { loginUserSchema } from '../../schemas/index.js'
-import { badRequest, ok, serverError, unauthorized } from '../helpers/index.js'
+import {
+    badRequest,
+    ok,
+    removePassword,
+    serverError,
+    unauthorized,
+} from '../helpers/index.js'
 import { InvalidPasswordError, UserNotFoundError } from '../../errors/user.js'
 
 export class LoginUserController {
@@ -17,12 +23,12 @@ export class LoginUserController {
             await loginUserSchema.parseAsync(params)
 
             //caso os campos estejam validados, chamar o use case para enviar os parametros
-            const user = await this.loginUserUseCase.execute(
+            const { user, tokens } = await this.loginUserUseCase.execute(
                 params.email,
                 params.password,
             )
 
-            return ok(user)
+            return ok({ user: removePassword(user), tokens })
         } catch (error) {
             console.error(error)
             if (error instanceof ZodError) {

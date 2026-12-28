@@ -7,6 +7,7 @@ import {
     ok,
     serverError,
     userNotFoundResponse,
+    removePassword,
 } from '../helpers/index.js'
 import { ZodError } from 'zod'
 
@@ -33,7 +34,7 @@ export class UpdateUserController {
                 params,
             )
 
-            return ok(updateUser)
+            return ok(removePassword(updateUser))
         } catch (error) {
             if (error instanceof ZodError) {
                 return badRequest({

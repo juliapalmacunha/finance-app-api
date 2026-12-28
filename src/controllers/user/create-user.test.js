@@ -36,7 +36,8 @@ describe('Create User Controller', () => {
 
         //assert: verifica se o resultado é o esperado
         expect(result.statusCode).toBe(201)
-        expect(result.body).toEqual(user)
+        expect(result.body).toEqual({ ...user, password: undefined })
+        expect(result.body.password).toBeUndefined()
     })
 
     it('should return 400 if first_name is not provided', async () => {

@@ -1,6 +1,11 @@
 import { EmailAlreadyInUseError } from '../../errors/user.js'
 import { createUserSchema } from '../../schemas/index.js'
-import { badRequest, created, serverError } from '../helpers/index.js'
+import {
+    badRequest,
+    created,
+    removePassword,
+    serverError,
+} from '../helpers/index.js'
 import { ZodError } from 'zod'
 
 //RESPONSAVEL POR RECEBER OS PARAMETROS DO HTTP, VALIDAR E CHAMAR O USER CASE
@@ -22,7 +27,7 @@ export class CreateUserController {
             const createdUser = await this.createUserUseCase.execute(params)
 
             //retornar resposta para o usuario
-            return created(createdUser)
+            return created(removePassword(createdUser))
         } catch (error) {
             if (error instanceof ZodError) {
                 return badRequest({

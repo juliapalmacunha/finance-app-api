@@ -3,6 +3,7 @@ import {
     checkIfIdIsValid,
     invalidIdResponse,
     ok,
+    removePassword,
     serverError,
     userNotFoundResponse,
 } from '../helpers/index.js'
@@ -27,7 +28,7 @@ export class DeleteUserController {
 
             const deletedUser = await this.deleteUserUseCase.execute(userId)
 
-            return ok(deletedUser)
+            return ok(removePassword(deletedUser))
         } catch (error) {
             if (error instanceof UserNotFoundError) {
                 return userNotFoundResponse()

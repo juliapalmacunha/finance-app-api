@@ -1,4 +1,4 @@
-import { ok, serverError } from '../helpers/index.js'
+import { ok, removePassword, serverError } from '../helpers/index.js'
 import {
     checkIfIdIsValid,
     invalidIdResponse,
@@ -23,7 +23,7 @@ export class GetUserByIdController {
             if (!user) {
                 return userNotFoundResponse()
             }
-            return ok(user)
+            return ok(removePassword(user))
         } catch (error) {
             console.error(error)
             return serverError()
