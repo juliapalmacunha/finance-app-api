@@ -78,3 +78,14 @@ export const getBalanceSchema = z.object({
     from: z.coerce.date(),
     to: z.coerce.date(),
 })
+
+export const verifyEmailSchema = z.object({
+    token: z
+        .string({
+            error: 'Token is required',
+        })
+        .trim()
+        .min(1, {
+            error: 'Token is required',
+        }),
+})
