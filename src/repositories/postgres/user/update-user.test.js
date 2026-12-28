@@ -22,7 +22,10 @@ describe('PostgresUpdateUserRepository', () => {
         const result = await sut.execute(user.id, updateUserParams)
 
         //assert
-        expect(result).toStrictEqual(updateUserParams)
+        expect(result).toStrictEqual({
+            ...updateUserParams,
+            email_verified: false,
+        })
     })
 
     it('should call Prisma with correct values', async () => {

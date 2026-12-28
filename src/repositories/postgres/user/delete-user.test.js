@@ -14,7 +14,7 @@ describe('PostgresDeleteUserRepository', () => {
 
         //assert
 
-        expect(result).toStrictEqual(user)
+        expect(result).toStrictEqual({ ...user, email_verified: false })
     })
 
     it('should call Prisma with correct values', async () => {
