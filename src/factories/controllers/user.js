@@ -15,6 +15,7 @@ import {
     UpdateUserController,
     RefreshTokenController,
     LoginUserController,
+    VerifyEmailController,
 } from '../../controllers/index.js'
 import {
     PostgresCreateUserRepository,
@@ -32,6 +33,7 @@ import {
     LoginUserUseCase,
     RefreshTokenUseCase,
     UpdateUserUseCase,
+    VerifyEmailUseCase,
 } from '../../use-cases/index.js'
 
 export const makeGetUserByIdController = () => {
@@ -128,4 +130,18 @@ export const makeRefreshTokenController = () => {
     )
 
     return refreshTokenController
+}
+
+export const makeVerifyEmailController = () => {
+    const tokenVerifierAdapter = new TokenVerifierAdapter()
+    const updateUserRepository = new PostgresUpdateUserRepository()
+
+    const verifyEmailUseCase = new VerifyEmailUseCase(
+        tokenVerifierAdapter,
+        updateUserRepository,
+    )
+
+    const verifyEmailController = new VerifyEmailController(verifyEmailUseCase)
+
+    return verifyEmailController
 }

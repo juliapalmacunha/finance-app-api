@@ -8,6 +8,7 @@ import {
     makeLoginUserController,
     makeRefreshTokenController,
     makeUpdateUserController,
+    makeVerifyEmailController,
 } from '../factories/controllers/user.js'
 import { auth } from '../middlewares/auth.js'
 
@@ -81,5 +82,12 @@ usersRouter.post('/auth/refresh-token', async (request, response) => {
     const refreshTokenController = makeRefreshTokenController()
 
     const { statusCode, body } = await refreshTokenController.execute(request)
+    response.status(statusCode).send(body)
+})
+
+usersRouter.post('/auth/verify-email', async (request, response) => {
+    const verifyEmailController = makeVerifyEmailController()
+
+    const { statusCode, body } = await verifyEmailController.execute(request)
     response.status(statusCode).send(body)
 })
