@@ -22,6 +22,8 @@ jobs:
           echo "DATABASE_URL=\"postgresql://postgres:julia123@localhost:5433/financeapp_test?schema=public\"" >> .env.test
           echo "JWT_ACCESS_TOKEN_SECRET=secret1" >> .env.test
           echo "JWT_REFRESH_TOKEN_SECRET=secret2" >> .env.test
+          echo "JWT_EMAIL_VERIFICATION_SECRET=secret3" >> .env.test
+          echo "FRONTEND_URL=http://localhost:5173" >> .env.test
 
       - name: Install dependencies
         run: npm ci --include=dev
