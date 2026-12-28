@@ -24,6 +24,7 @@ jobs:
           echo "JWT_REFRESH_TOKEN_SECRET=secret2" >> .env.test
           echo "JWT_EMAIL_VERIFICATION_SECRET=secret3" >> .env.test
           echo "FRONTEND_URL=http://localhost:5173" >> .env.test
+          echo "REQUIRE_EMAIL_VERIFICATION=false" >> .env.test
 
       - name: Install dependencies
         run: npm ci --include=dev
